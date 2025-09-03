@@ -1,0 +1,95 @@
+﻿
+@{
+    ViewData["Title"] = "New_Order";
+    Layout = "~/Views/Shared/client_layout.cshtml";
+}
+ @inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+<div class="recent-orders-wrapper" style="width:max-content;">
+    <h3>Pending Orders</h3>
+
+    <table class="datatables-basic table table-striped">
+        <thead>
+            <tr>
+                <th>Order Id</th>
+                <th>Ordered By</th>
+                <th>Quantity</th>
+                <th>Shipping Address</th>
+                <th>Billing Address</th>
+                <th>Remark</th>
+                <th>Department</th>
+                <th>Rate</th>    
+                <th>Ordered Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td><a href="../client/vieworder?id=@item.id">@item.orderid</a></td>
+                        <td>@item.username</td>
+                        <td>@item.qty</td>
+                        <td>@item.shipping_address</td>
+                        <td>@item.billing_address</td>
+                        <td>@item.remark</td>
+                        <td>@item.department</td>
+                        <td>@item.amount</td>
+                        <td>@item.orderdate</td>
+                        <td>
+                                <a href="../client/Edit_orer?id=@item.id" class="btn btn-primary"><i class="fa-solid fa-pen-to-square"></i></a> |
+                        <button class="btn btn-primary" onclick="edit_qty(@item.id,@item.userid,'@item.orderid')">Accept</button> |
+                            <button class="btn btn-danger" onclick="delete_confirm_pop(@item.id)"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+
+                }
+            }
+
+        </tbody>
+    </table>
+</div>
+<hr>
+<script>
+    // Make functions global
+    window.edit_qty = function (id, userid, orderid) {
+      var s = "@ViewBag.approval_type";
+
+      // map approval type -> status
+      if (s === "0") s = "6";
+      else if (s === "3") s = "3";
+      else if (s === "2") s = "4";
+      else if (s === "1") s = "6";
+      else if (s === "4") s = "2";
+
+      if (confirm("Are you sure you want to approve Order " + orderid + "?")) {
+        $.get('../Order/update_order_status', { id: id, status: s, userid: userid })
+          .done(function (data) {
+            if (data === "Order Details Update Successfully") {
+              alert(orderid + " successfully approved");
+              location.reload();
+            } else {
+              alert("Error: " + data);
+            }
+          })
+          .fail(function (xhr) {
+            alert("Request failed: " + xhr.status);
+          });
+      }
+    };
+
+    window.delete_confirm_pop = function (id) {
+      if (confirm("Are you sure you want to delete this order?")) {
+        $.get('../Order/Delete_StationaryOrder', { id: id })
+          .done(function (res) {
+            alert(res);
+            location.reload();
+          })
+          .fail(function (xhr) {
+            alert("Request failed: " + xhr.status);
+          });
+      }
+    };
+</script>
+
+

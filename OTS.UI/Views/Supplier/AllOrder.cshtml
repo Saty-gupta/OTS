@@ -1,0 +1,75 @@
+﻿@model IEnumerable<OTS.Data.Models.order_list_model>
+@{
+    ViewData["Title"] = "AllOrder";
+    Layout = "~/Views/Shared/supplier_layout.cshtml";
+}
+
+<div class="recent-orders-wrapper">
+    <h3>Acknowledge Orders</h3>
+
+    <table class="datatables-basic table table-bordered">
+        <thead>
+            <tr>
+                <th>Order Id</th>
+                <th>Order by</th>
+                <th>Quantity</th>
+                <th>Department</th>
+                <th>Shipping Address</th>
+                <th>Billing Address</th>
+                <th>Remark</th>
+                <th>Rate</th>
+                <th>Ordered Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td><a href="../Supplier/vieworder?id=@item.id">@item.orderid</a></td>
+                        <td>@item.username</td>
+                        <td>@item.qty</td>
+                        <td>@item.department</td>
+                        <td>@item.shipping_address</td>
+                        <td>@item.billing_address</td>
+                        <td>@item.remark</td>
+                        @*<td>@item.status</td>*@
+                        <td>@item.amount</td>
+                        <td>@item.orderdate</td>
+                        <td>
+                           @* <a href="../Supplier/vieworder?id=@item.id" class="btn btn-warning"><i class="fas fa-eye"></i></a> *@
+                            <button class="btn btn-primary" onclick="edit_qty(@item.id,12,'@item.orderid')">Accept</button> <span>|</span>
+                            <button class="btn btn-danger" onclick="edit_qty(@item.id,13)"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+<hr>
+
+@section Scripts1 {
+    <script>
+        function edit_qty(id, status, orderid) {
+            let message = "";
+            if (status === 12) {
+                message = "Are you sure you want to Accept Order " + orderid + "?";
+            } else if (status === 13) {
+                message = "Are you sure you want to Delete this order?";
+            }
+
+            if (confirm(message)) {
+                $.get('../Order/update_order_status?id=' + id + '&status=' + status, function (data) {
+                    if (data === "Order Details Update Successfully") {
+                        alert(orderid + " successfully processed");
+                        location.reload();
+                    } else {
+                        alert("Error");
+                    }
+                });
+            }
+        }
+    </script>
+}
